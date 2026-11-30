@@ -1,3 +1,5 @@
+**Choose from 60 search channels, then read the sources.** Search web pages, papers, code, videos, products, jobs and communities: 36 channels need no browser and 24 use local Ego Lite. List the catalog, then select providers; catalog inclusion does not guarantee configuration or live availability.
+
 <div align="center">
 
 <h1><img src="docs/readme/showcase/banner.en.png" alt="research-mcp: search 5 channels at once, then read the sources. The real search output on the right, recorded on 2026-11-11, shows all 5 channels succeeding, 119 candidates and 3.4 seconds elapsed." width="838"></h1>
@@ -12,7 +14,7 @@
 
 </div>
 
-The banner records the old all-channel default on 2026-11-11: `search "mcp server" --limit 5` returned results from all 5 channels, pooled 119 candidates and took 3.4 seconds. The current version requires explicit provider selection after listing channels.
+The banner records the old all-channel default on 2026-11-11: `search "mcp server" --limit 5` returned results from all 5 channels, pooled 119 candidates and took 3.4 seconds. The current version uses a small free default group when providers are omitted; list channels and select providers for the topic. The banner is a historical run, not the current catalog size or default behavior.
 
 ## Quick start
 
@@ -59,13 +61,15 @@ An AI agent's built-in search may only return a page of snippets: it can miss PR
 | Research a topic | Open separate tabs for GitHub, HN, Bilibili and Juejin | The agent selects providers; one command searches them concurrently |
 | Read a PR | Get only the title and description | Get reviews, inline comments and file paths; `coverage` reports how many were read |
 | A source fails | Silently lose part of the evidence while the agent still draws conclusions | Results include `partial`, failed channels and truncation reasons |
-| Connect an agent | Install a separate tool for each platform | 2 MCP tools: list capabilities, then search/read |
+| Connect an agent | Install a separate tool for each platform | 3 MCP tools: catalog, search/read and login status |
 
 ## ✨ Features
 
 <div align="center">
 <img src="docs/readme/showcase/features.en.png" alt="Six features: search 5 channels with one command; read PR reviews; turn webpages into Markdown; report incomplete reads; block private addresses by default; run a zero-dependency CLI with uvx." width="838">
 </div>
+
+The feature image also preserves the early five-channel demo; use the [channel catalog](#free-channel-catalog-and-selection) for current coverage.
 
 ## Capabilities and real output
 
@@ -167,7 +171,7 @@ The catalog exposes cost class, key/login requirements, languages, content types
 
 ### Browser and login requirements (complete list)
 
-These disjoint groups cover all 59 catalog channels. Browser-free does not mean credential-free.
+These disjoint groups cover all 60 catalog channels. Browser-free does not mean credential-free.
 
 | Requirement | Channel IDs |
 |---|---|
@@ -204,12 +208,12 @@ See [live acceptance and the 20-question comparison](docs/acceptance-2026-11-23.
 
 ## Comparison with Agent Reach
 
-Read on **2026-11-09**. This compares the statements and implementation at that time, not every version or runtime environment of either project.
+The research-mcp column was checked against source on **2026-11-30**. The Agent Reach column retains the pinned **2026-11-09** snapshot; its latest version was not re-evaluated.
 
 | Aspect | research-mcp | Agent Reach |
 |---|---|---|
-| Entry point | Packaged CLI and two-tool stdio MCP. | README demonstrates `agent-reach <channel> <action>`, `read` and natural-language installation/management. |
-| Platforms | 22 opt-in search channels; explicit providers; webpage, GitHub and Bilibili reads. | README lists Bilibili, V2EX, GitHub, YouTube and web as defaults, with optional and experimental channels. |
+| Entry point | Packaged CLI and three stdio MCP tools: catalog, search/read and login status. | README demonstrates `agent-reach <channel> <action>`, `read` and natural-language installation/management. |
+| Platforms | 60 catalog search channels; select providers by topic; webpage, GitHub and Bilibili reads. | README lists Bilibili, V2EX, GitHub, YouTube and web as defaults, with optional and experimental channels. |
 | Identity/config | Free search ignores paid keys; GitHub reuses gh identity; transcription configured separately. | README describes copying existing browser login for some platforms, dedicated browsers and session management. |
 | Failure/coverage | v1 JSON partial status, error codes, truncation and GitHub coverage. | README describes ordered preferred/backup tool lists per platform. |
 
