@@ -6,7 +6,7 @@ Quick start installs from the GitHub default branch, main, without cloning. It r
 
 ## MCP
 
-Use the corresponding README configuration for Claude Code `.mcp.json`, Codex `.codex/config.toml`, or Cursor `.cursor/mcp.json`. Each runs `uvx --from git+https://github.com/bmdy6/research-mcp --with "mcp>=1.0,<3" research-mcp mcp`; `--with` installs the optional MCP SDK. The stdio server exposes `research_list_channels` for capabilities and `research_search`, accepting keywords with explicit providers for search or an http(s) URL for reading.
+Use the corresponding README configuration for Claude Code `.mcp.json`, Codex `.codex/config.toml`, or Cursor `.cursor/mcp.json`. Each runs `uvx --from git+https://github.com/bmdy6/research-mcp --with "mcp>=1.0,<3" research-mcp mcp`; `--with` installs the optional MCP SDK. The stdio server exposes three tools: `research_list_channels` for capabilities; `research_search`, accepting keywords and providers for search or an http(s) URL for reading; and `research_login_status` for read-only local Ego Lite session checks. It never logs in automatically; `unknown` does not mean expired.
 
 Each configuration's exact argv passed real SDK `list_tools` and a tool call independently. Local client configurations were not changed, and GUI operation in the three clients was not tested.
 
@@ -15,6 +15,12 @@ Each configuration's exact argv passed real SDK `list_tools` and a tool call ind
 Blocking searches and reads run in the asyncio event loop's shared, bounded worker pool, keeping stdio requests such as `tools/list` responsive. A cancellation notification cancels the tool's await through the MCP SDK; no successful tool result is delivered for that cancelled request. SDK 1.x returns a cancellation error; SDK 2.x suppresses the response, so clients must also stop waiting locally.
 
 Cancellation does not forcibly stop a running Python thread, subprocess or network call. Work already started continues under the core's existing timeouts and performs its normal cleanup; its eventual result or exception is discarded. Work cancelled before its executor job starts does not run. Server shutdown may wait for running workers. The CLI remains synchronous.
+
+## Channel coverage and selection
+
+The catalog contains **60 search channels**: 36 need no browser, 10 need a browser without a login requirement, and 14 need a browser with an existing session. See the [README catalog](../../README.en.md#free-channel-catalog-and-selection) for IDs and conditions. Counts use channel IDs; multiple entry points on one platform may count separately. Inclusion does not mean live acceptance.
+
+Browser-free channels may still need gh identity, a free key, the Node request backend or explicit opt-in. All 24 browser channels require local Ego Lite, a controlled task space and `RESEARCH_LOCAL_BROWSER=1`. Stop at login or verification challenges; do not bypass access controls.
 
 ## Results and boundaries
 
@@ -31,4 +37,4 @@ The README lists the impact of missing gh, bili and curl. Free Exa requests may 
 [Claude Code MCP](https://code.claude.com/docs/en/mcp) · [Codex MCP](https://developers.openai.com/codex/mcp) · [Cursor MCP](https://cursor.com/docs/mcp) · [Python macOS certificates](https://docs.python.org/3/using/mac.html).
 
 
-List channels before selecting explicit providers; omission makes no requests. See README for the pinned optional open-webSearch install and failure states. Exa now uses system curl with normal TLS validation, independent of Python CA configuration. Shared searches ignore paid Exa and model reranking keys.
+List channels before selecting providers. Omitted or empty providers run a search using the free default group `bing,baidu,exa`. Override with `RESEARCH_DEFAULT_PROVIDERS=hacker_news,baidu`; blank restores the built-in group. See README for the pinned optional open-webSearch install and failure states. Exa now uses system curl with normal TLS validation, independent of Python CA configuration. Shared searches ignore paid Exa and model reranking keys.

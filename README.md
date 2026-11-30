@@ -1,3 +1,5 @@
+**从 60 个搜索渠道中按题选源，再读取原文。** 覆盖网页、论文、代码、视频、商品、招聘和社区；36 个无需浏览器，24 个通过本机 Ego Lite 使用。先列渠道目录，再选择 providers；目录收录不代表每个渠道都已配置或实时可用。
+
 <div align="center">
 
 <h1><img src="docs/readme/showcase/banner.zh-CN.webp" alt="research-mcp：一次提问，5 个渠道同时搜，再把原文读回来。右侧是 2026-11-11 的真实搜索输出：5 个渠道全部成功，共 119 条候选，用时 3.4 秒。" width="838"></h1>
@@ -59,13 +61,15 @@ AI agent 自带的搜索有时只给一页摘要：可能漏掉 PR 里的审查�
 | 查一个话题 | GitHub、HN、B站、掘金各开一个标签页 | 由 agent 选渠道，一条命令并发搜索，结果带来源 |
 | 读一个 PR | 只拿到标题和描述 | 审查、行内评论、文件路径，`coverage` 写明读了几条 |
 | 来源失败 | 悄悄少一块，agent 照样下结论 | `partial`、失败渠道、截断原因都在结果里 |
-| 接入 agent | 每个平台装一个工具 | 2 个 MCP 工具：列目录，以及搜索/读原文 |
+| 接入 agent | 每个平台装一个工具 | 3 个 MCP 工具：列目录、搜索/读原文、检查登录态 |
 
 ## ✨ 功能
 
 <div align="center">
 <img src="docs/readme/showcase/features.zh-CN.webp" alt="六项功能：一条命令搜 5 个渠道；把 PR 审查读完整；网页直接变 Markdown；没读到就明说；默认挡住内网地址；零依赖，uvx 即用。" width="838">
 </div>
+
+功能图同样保留早期 5 渠道演示；当前 60 个渠道的完整分类见[渠道目录](#免费渠道目录与选源)。
 
 ## 能力与真实输出
 
@@ -157,7 +161,7 @@ PubMed 显式按相关性排序；其他渠道沿用各自排序。指定日期�
 
 ### 按浏览器与登录要求选择（完整清单）
 
-三类互斥，覆盖目录全部 59 个渠道；“不需要浏览器”不等于不需要免费 key 或 CLI 身份。
+三类互斥，覆盖目录全部 60 个渠道；“不需要浏览器”不等于不需要免费 key 或 CLI 身份。
 
 | 类别 | 渠道 ID |
 |---|---|
@@ -225,12 +229,12 @@ research-mcp search "检索增强生成" --providers baidu,duckduckgo --limit 5
 
 ## 与 Agent Reach 对比
 
-读取日期 **2026-11-09**。只比较当前声明和实现，不代表双方所有版本或运行环境。
+research-mcp 一列按 **2026-11-30** 源码核对；Agent Reach 一列沿用 **2026-11-09** 的固定快照，未重新调研其最新版本。
 
 | 维度 | research-mcp | Agent Reach |
 |---|---|---|
-| 操作入口 | 本包 CLI + 目录/搜索两个 stdio MCP 工具。 | README 展示 `agent-reach <渠道> <动作>`、`read` 和自然语言安装管理。 |
-| 平台范围 | 可选免费搜索渠道；先列目录，按题选源；网页、GitHub、B站读取。 | README 默认列 B站、V2EX、GitHub、YouTube、web；另有可选和实验渠道。 |
+| 操作入口 | 本包 CLI + 三个 stdio MCP 工具：列目录、搜索/读取、检查登录态。 | README 展示 `agent-reach <渠道> <动作>`、`read` 和自然语言安装管理。 |
+| 平台范围 | 60 个目录搜索渠道；先列目录，按题选源；网页、GitHub、B站读取。 | README 默认列 B站、V2EX、GitHub、YouTube、web；另有可选和实验渠道。 |
 | 登录与配置 | 免费搜索不读取付费 key；GitHub 使用已有 gh 身份；转写独立配置。 | README 说明部分平台复制已有浏览器登录，并提供专用浏览器与会话管理。 |
 | 失败与覆盖 | v1 JSON 的 partial、错误码、截断和 GitHub coverage。 | README 说明每个平台按有序工具列表尝试首选和备选。 |
 
