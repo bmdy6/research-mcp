@@ -414,3 +414,9 @@ MCP 工具为 `research_login_status`。逐个平台打开轻量页面、读取�
 新增浏览器渠道：`maimai`（脉脉）、`dianping`（大众点评，搜索默认上海城市 1）、`tieba`（贴吧）。脉脉最多打开两条结果以取得真实帖子链接；这些临时详情页也会关闭。苏宁 `suning`、搜狗微信 `sogou_wechat`、思否 `segmentfault`、YouTube `youtube`、豆瓣 `douban`、虎扑 `hupu`、dev.to `devto` 均走匿名 HTTP，不依赖 Ego Lite。唯品会、NGA 等待用户处理登录/账号权限；IT之家按用户决定不接入、不测试。
 
 本次匿名 HTTP 探测、渠道登录需求、耗时及并发对比见 [验收记录](docs/acceptance-browser-parallel-2026-11-23.md)。
+
+### 本地 MCP 优先搜索 X
+
+显式启用 `RESEARCH_LOCAL_BROWSER=1` 后，可设置 `RESEARCH_BROWSER_SPACE_ID=auto` 临时创建并清理工作区，或使用现有受控工作区数字 ID。未设置 `RESEARCH_DEFAULT_PROVIDERS` 且省略 providers 时，普通公开关键词会先查 X（原词、比较、成本与反例），再查免费默认组。小于 5 条的请求只查原词。任一 X 查询失败即结束补搜，保留其他来源。无 Ego Lite 时 X 渠道可能使用 Exa 公开索引。不要提交私有搜索词。
+
+目标为 5–10 个不同作者，按帖子、账号与正文去重。账号数不能证明观点独立，需检查原帖和转载关系。URL、site:、超过 450 字的查询及指定渠道不扩展。仅查常规渠道可显式传入 providers。公开 HTTP 不启用此策略。

@@ -231,11 +231,17 @@ def search(config: dict, *, platform: str) -> list[dict]:
     executable = shutil.which('ego-browser')
     if not executable:
         raise ChannelError('startup_failed')
-    space = os.environ.get('RESEARCH_BROWSER_SPACE_ID', '')
-    if (os.environ.get('RESEARCH_LOCAL_BROWSER') != '1' or not space.isdecimal()):
+    raw_space = os.environ.get('RESEARCH_BROWSER_SPACE_ID', '').strip()
+    if os.environ.get('RESEARCH_LOCAL_BROWSER') != '1':
+        raise ChannelError('auth_required')
+    if raw_space.isdecimal():
+        space: int | str = int(raw_space)
+    elif raw_space == 'auto':
+        space = 'auto'
+    else:
         raise ChannelError('auth_required')
     script = Path(__file__).with_suffix('.mjs').read_text(encoding='utf-8')
-    arguments = {'definition': PLATFORMS[platform], 'space': int(space), 'platform': platform,
+    arguments = {'definition': PLATFORMS[platform], 'space': space, 'platform': platform,
                  'query': query, 'limit': min(40, max(1, int(config.get('web_limit', 10))))}
     # Argument vector, never a shell. JSON remains data, including quotes/newlines.
     script = 'const input = ' + json.dumps(arguments, ensure_ascii=True) + ';\n' + script

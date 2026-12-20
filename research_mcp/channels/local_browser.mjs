@@ -17,24 +17,34 @@ const routes = {
   sogou_wechat: ["https://weixin.sogou.com/weixin?type=2&query=" + q, '.news-list h3 a', 'weixin.sogou.com'],
 };
 if (definition.search_url) routes[platform] = [definition.search_url.replace('{query}', q), definition.selector, new URL(definition.search_url).hostname];
-let ownedPage, deadline;
+let ownedPage, createdTask, deadline;
 let expired = false;
 try {
-  const entry = (await listTaskSpaces()).find(s => s.id === input.space);
-  if (!entry || entry.ownership !== "agent") {
-    emit("auth_required");
+  if (input.space === "auto") {
+    createdTask = await taskSpace("research-mcp-" + platform + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6));
+    ownedPage = createdTask.page("p1") || await createdTask.newPage();
   } else {
-    const task = await taskSpace(input.space);
-    // Existing login tabs are never navigated or closed. Respect the SDK budget.
-    for (let attempt = 0; !ownedPage; attempt++) {
-      try { ownedPage = await task.newPage(); }
-      catch (error) {
-        if (!/Page budget reached/.test(String(error)) || attempt >= 30) throw error;
-        await new Promise(resolve => setTimeout(resolve, 400));
+    const entry = (await listTaskSpaces()).find(s => s.id === input.space);
+    if (!entry || entry.ownership !== "agent") {
+      emit("auth_required");
+    } else {
+      const task = await taskSpace(input.space);
+      // Existing login tabs are never navigated or closed. Respect the SDK budget.
+      for (let attempt = 0; !ownedPage; attempt++) {
+        try { ownedPage = await task.newPage(); }
+        catch (error) {
+          if (!/Page budget reached/.test(String(error)) || attempt >= 30) throw error;
+          await new Promise(resolve => setTimeout(resolve, 400));
+        }
       }
     }
+  }
+  if (ownedPage) {
     // Finish cleanup before Python's 45s subprocess safety timeout.
-    deadline = setTimeout(() => { expired = true; ownedPage.close().catch(() => {}); }, 27000);
+    deadline = setTimeout(() => {
+      expired = true;
+      (createdTask ? createdTask.finish({ keep: [] }) : ownedPage.close()).catch(() => {});
+    }, 27000);
     const page = ownedPage;
     if (!page || !routes[platform]) {
       emit("startup_failed");
@@ -212,7 +222,10 @@ try {
 
 finally {
   clearTimeout(deadline);
-  if (ownedPage) {
+  if (createdTask) {
+    try { await createdTask.finish({ keep: [] }); }
+    catch { emit('startup_failed'); }
+  } else if (ownedPage) {
     try { await ownedPage.close(); }
     catch { emit('startup_failed'); }
   }
