@@ -6,6 +6,7 @@ import sys
 
 
 from research_mcp import service as S  # noqa: E402
+from research_mcp import x_first
 from research_mcp.result_contract import ResultBudget, serialize_result  # noqa: E402
 
 try:  # mcp >= 2 把 FastMCP 改名成 MCPServer，两个名字都留着兼容
@@ -58,7 +59,7 @@ async def research_search(query: str, limit: int = 12, providers: list[str] | No
         query: 搜索关键词，或要读取的 http(s) 链接。
         limit: 搜索时最多返回条数，1~40，默认 12（传链接时忽略）。
         max_age_days: 按已知日期筛选最近1~3650天，未知日期保留；默认不限年代（传链接时忽略）。
-        providers: 省略时使用可配置的免费默认组；建议先用 research_list_channels 查看目录。可选 github_search / hacker_news /
+        providers: 启用本机浏览器且未自定义默认组时，省略渠道先多角度查 X，再补默认组。需核对独立来源；建议先用 research_list_channels 查看目录。可选 github_search / hacker_news /
             arxiv / exa / juejin / bilibili / baidu / sogou / bing / duckduckgo / csdn，
             以及目录中的 tavily / openalex / wikipedia / wikidata / crossref / stackexchange /
             huggingface / europe_pmc / pubmed / openlibrary / itunes_podcasts。
@@ -76,7 +77,7 @@ async def research_search(query: str, limit: int = 12, providers: list[str] | No
     # event loop owns the shared executor and bounds its active worker count.
     age = {} if max_age_days is None else {"max_age_days": max_age_days}
     result = await asyncio.to_thread(
-        S.query, query, limit=normalized_limit, providers=providers, **age)
+        x_first.query, query, limit=normalized_limit, providers=providers, **age)
     return serialize_result(result, ResultBudget(max_chars=MAX_CHARS))
 
 
